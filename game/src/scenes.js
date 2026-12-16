@@ -1,0 +1,80 @@
+// Level definitions: theme, time budget and the difference list.
+// Each difference is a hotspot in 560 x 470 panel space with a fair
+// click radius and a hint clue. The draw-* modules paint the matching
+// change when alt = true, so this list and the art stay in agreement.
+
+export const LEVELS = [
+  {
+    id: 'garden',
+    name: 'Sakura Tea Garden',
+    tagline: 'Blossom, koi and a quiet cup of tea',
+    seconds: 150,
+    accent: '#e56b8c',
+    diffs: [
+      { x: 448, y: 64, r: 34, clue: 'Something is missing from the morning sky' },
+      { x: 356, y: 218, r: 32, clue: 'A lantern changed its colour' },
+      { x: 74, y: 96, r: 38, clue: 'One blossom cluster turned pale' },
+      { x: 190, y: 420, r: 36, clue: 'A koi slipped away from the pond' },
+      { x: 438, y: 262, r: 34, clue: 'The tea-house curtain is not itself' },
+      { x: 206, y: 322, r: 34, clue: 'Someone poured an extra cup' },
+      { x: 402, y: 428, r: 34, clue: 'A lily lost its flower' },
+      { x: 280, y: 338, r: 32, clue: 'The bridge lost its golden bead' },
+    ],
+  },
+  {
+    id: 'oasis',
+    name: 'Desert Oasis Camp',
+    tagline: 'Dusk over dunes, palms and a campfire',
+    seconds: 180,
+    accent: '#e08a3c',
+    diffs: [
+      { x: 84, y: 66, r: 36, clue: 'The early moon changed its face' },
+      { x: 452, y: 128, r: 36, clue: 'Count the coconuts under the palm' },
+      { x: 238, y: 150, r: 32, clue: 'The tent flag flies a new colour' },
+      { x: 150, y: 348, r: 34, clue: 'A clay jar lost its stripe' },
+      { x: 316, y: 356, r: 36, clue: 'The kettle left the campfire' },
+      { x: 66, y: 268, r: 34, clue: 'The cactus is in bloom — or not' },
+      { x: 392, y: 296, r: 38, clue: 'The camel wears a different blanket' },
+      { x: 255, y: 406, r: 36, clue: 'The rug pattern lost a diamond' },
+      { x: 478, y: 412, r: 36, clue: 'Something ripples the oasis pool' },
+    ],
+  },
+  {
+    id: 'aurora',
+    name: 'Aurora Observatory',
+    tagline: 'Northern lights over a snowy hilltop',
+    seconds: 210,
+    accent: '#4fc08d',
+    diffs: [
+      { x: 118, y: 58, r: 34, clue: 'A bright star went out' },
+      { x: 486, y: 70, r: 36, clue: 'The moon is missing a crater' },
+      { x: 402, y: 196, r: 36, clue: 'The telescope dome slit moved' },
+      { x: 150, y: 282, r: 34, clue: 'One cabin window went dark' },
+      { x: 208, y: 168, r: 42, clue: 'Chimney smoke tells a story' },
+      { x: 300, y: 252, r: 34, clue: 'The owl on the branch is awake — or not' },
+      { x: 96, y: 392, r: 36, clue: 'The snowman changed its scarf' },
+      { x: 330, y: 404, r: 38, clue: 'The sled got a fresh coat of paint' },
+      { x: 470, y: 368, r: 34, clue: 'A path lantern lost its glow' },
+      { x: 238, y: 428, r: 34, clue: 'Footprints in the snow, one pair short' },
+    ],
+  },
+  {
+    id: 'reef',
+    name: 'Coral Reef Cove',
+    tagline: 'A turtle, a treasure chest and ten secrets',
+    seconds: 240,
+    accent: '#3aa6c9',
+    diffs: [
+      { x: 282, y: 150, r: 42, clue: 'The turtle shell pattern changed' },
+      { x: 96, y: 104, r: 36, clue: 'A jellyfish drifted away' },
+      { x: 452, y: 120, r: 38, clue: 'One fish left the school' },
+      { x: 130, y: 356, r: 38, clue: 'Coral branches lost their tips' },
+      { x: 420, y: 382, r: 40, clue: 'The treasure chest spills differently' },
+      { x: 250, y: 420, r: 34, clue: 'A starfish changed colour' },
+      { x: 508, y: 300, r: 34, clue: 'Seaweed sways with one frond less' },
+      { x: 356, y: 84, r: 34, clue: 'Bubbles rise — count the big ones' },
+      { x: 202, y: 252, r: 38, clue: 'The crab lost a claw wave' },
+      { x: 64, y: 428, r: 34, clue: 'A shell on the sand opened' },
+    ],
+  },
+];
