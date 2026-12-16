@@ -22,4 +22,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('not found');
   }
-}).listen(8080, () => console.log('Mirror Meadows at http://localhost:8080'));
+}).listen(8080, () => console.log("The Forger's Ledger at http://localhost:8080"));

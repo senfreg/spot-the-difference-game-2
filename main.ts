@@ -1,4 +1,4 @@
-// Mirror Meadows — hand-in program (Node 22, standard library only).
+// The Forger's Ledger — hand-in program (Node 22, standard library only).
 // Copies game/ and screenshots/ from beside this file to the output
 // directory (/output in the grader, MAKEFUN_OUTPUT_DIR elsewhere) and
 // writes dossier.json with the kit's vendored buildDossier library.
@@ -31,8 +31,9 @@ const caps: DossierCaps = {
 };
 
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('dossier.json written to', out);
+  const dossier = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossier);
+  console.log(`dossier.json written to ${out} (${dossier.length} bytes, 24 plates / 240 slips)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error('dossier refused:', err.message);

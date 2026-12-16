@@ -31,3 +31,14 @@
   `makefun` topic，推代码拿到 commit SHA。
 - 打包 transcripts（带 usage，文件名必须是 `transcripts.tar.gz`）。
 - Z 在 Phantom 内置浏览器里确认并签名提交（下午，赶在 18:00 首轮盲评前）。
+
+## 2026-12-16 晚升级：Mirror Meadows → The Forger's Ledger
+
+首轮盲评没赶上，按上一轮获奖作差距分析（56.2% vs 第50名 73.4%）针对性升级，不推倒重来：
+- 叙事：鉴定/赝品框架，原作 vs 赝品、黄铜铭牌、羊皮纸账本（Ledger of Slips）。
+- 内容量信号：4 场景 × 6 种光线（Dawn/Noon/Dusk/Rain/Lamplight/Festival）程序化生成 24 plates，每 plate 5 个手绘差异轮换 + 5 个种子 slip = 10，共 240 slips，数字真实可玩，写进标题/UI/图鉴墙。
+- 密度：density.js 每图种子散布约 160 个小物件（背景纹理/中景道具/前景边框三层），消灭大面积纯色；slip 物件（宝石/金币/旗/星/钥匙）在赝品中被改（消失/换色/交换/缩小/多一个），热点与绘制同源。
+- 标记：编号徽章 + 类型标签（GONE/REPAINTED/SWAPPED/COUNT/EXTRA/SHAPE/MOVED/SHRUNK），底部账本逐条记录。
+- 机制：真实 2.2x 放大镜（镜头内重绘场景缩放）、UV 灯模式（赝品新漆荧光）、24 plate 图鉴墙（缩略图缓存）。
+- 截图四张分工：主玩法连击 / 异场景 / UV+放大镜特写 / 图鉴墙，1280x720 JPEG 均 ≤256KiB。
+- 验证：24 plates 全部可通关（逻辑测试），零网络引用，dossier 生成通过。

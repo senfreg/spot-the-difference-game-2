@@ -1,9 +1,13 @@
-# Mirror Meadows — Spot the Difference
+# The Forger's Ledger — 24 Plates, 240 Slips
 
-A complete, original spot-the-difference game that runs offline in a desktop
-browser from plain static files. Two near-identical illustrated pictures sit
-side by side; click a difference in either picture to ring it on both, while
-the big counter between the panels shows how many still hide.
+A complete, original spot-the-difference game that runs offline in a
+desktop browser from plain static files. You are the authenticator: a
+forger copied four paintings six times each under different light —
+**24 plates, 240 slips** — and each plate hangs the original beside
+the forgery. Click every slip the forger left behind; each catch is
+ringed, numbered, tagged by type (GONE / REPAINTED / SWAPPED / COUNT /
+EXTRA / SHAPE / MOVED / SHRUNK) and entered in the parchment ledger,
+while the gilt counter between the frames shows how many still hide.
 
 ## Bounty
 
@@ -16,23 +20,25 @@ This game is an entry for the make.fun bounty
 
 ## How to play
 
-- **Four levels, rising difficulty:** Sakura Tea Garden (8 differences,
-  2:30), Desert Oasis Camp (9, 3:00), Aurora Observatory (10, 3:30) and
-  Coral Reef Cove (10, 4:00).
-- Click a difference in **either** picture. Found differences get a ring and
-  a green check badge on both pictures, confetti bursts, and the counter
-  between the panels — plus the progress dots — always shows what remains.
-- Wrong clicks cost 5 seconds and break your combo. Consecutive finds build
-  a combo worth bonus points; finishing early earns a time bonus.
-- **Hint** (3 per level) pulses a golden ring around one hiding difference
-  and shows a written clue, for 50 points.
-- Keyboard: `←↑↓→` / `WASD` move the magnifier, `Enter` marks, `Q` switches
-  picture, `H` hint, `P` pause, `R` restart, `M` mute, `1`–`4` pick a level.
-- Win a level to earn 1–3 stars for speed and accuracy; cleared levels are
-  ticked in the level picker.
+- **24 plates, 10 slips each:** Sakura Tea Garden, Desert Oasis Camp,
+  Aurora Observatory and Coral Reef Cove, each in Dawn, Noon, Dusk,
+  Rain, Lamplight and Festival copies with different seeded props and
+  fresh slips. Press `G` for the gallery wall of all 24 plates.
+- Click a slip in **either** picture. Caught slips get a numbered ring
+  and type tag on both pictures, a ledger entry, confetti, a floating
+  score and a combo bonus. Wrong clicks cost 5 seconds.
+- **Loupe (L):** a real 2.2x magnifier follows your cursor.
+  **UV Lamp (U):** the forger's fresh paint fluoresces on the copy.
+  **Hint (H):** 3 per plate, pulses a ring and reads the clue aloud
+  in the ledger, for 50 points.
+- Keyboard: arrows / `WASD` move the loupe, `Enter` marks, `Q` switches
+  picture, `G` gallery, `[` / `]` previous / next plate, `P` pause,
+  `R` restart, `M` mute.
+- Authenticate a plate to earn 1–3 stars; cleared plates are starred
+  on the gallery wall.
 
-Every scene is drawn in code on a canvas — no image, font or sound files.
-Chimes are synthesized with WebAudio. The game makes no network requests.
+Every scene is drawn in code on a canvas — no image, font or sound
+files. Chimes are synthesized with WebAudio. No network requests.
 
 ## Run it
 
@@ -57,8 +63,9 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 - `game/index.html`, `game/style.css` — page frame
 - `game/src/main.js` — boot, input, animation loop, screenshot presets
 - `game/src/game-state.js` — pure rules: finding, scoring, hints, clock
-- `game/src/render.js` — HUD, panels, markers, remaining counter, overlays
-- `game/src/scenes.js` — level definitions and difference lists
+- `game/src/render.js` — gilt frames, ledger, loupe, UV lamp, gallery wall
+- `game/src/scenes.js` — 24 plate definitions generated from 4 scenes
+- `game/src/density.js` — seeded prop scatter and per-plate slip objects
 - `game/src/draw-garden.js`, `draw-oasis.js`, `draw-aurora.js`,
   `draw-reef.js` — the four illustrated scenes, each painted twice
   (original / changed)
