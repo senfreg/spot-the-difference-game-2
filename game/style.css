@@ -1,6 +1,6 @@
 html, body {
   margin: 0; height: 100%; overflow: hidden;
-  background: #17251f;
+  background: #191008;
   display: grid; place-items: center;
 }
 #game {
