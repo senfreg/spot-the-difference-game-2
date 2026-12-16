@@ -1,10 +1,10 @@
-// Mirror Meadows — boot, input and the animation loop.
+// The Forger's Ledger — boot, input and the animation loop.
 // Click a difference in either picture; keyboard players move a
 // magnifier with arrows/WASD and mark with Enter. Query params
 // ?shot=1..4 preset a mid-game frame for the maker's screenshots.
 import { LEVELS } from './scenes.js';
 import { newGame, tryMark, useHint, tick, remaining } from './game-state.js';
-import { render, PANELS, LEVEL_PILLS, BUTTONS, W, H } from './render.js';
+import { render, PANELS, BUTTONS, GALLERY_CELLS, W, H } from './render.js';
 import { playFind, playWrong, playHint, playWin, playLose, toggleMute } from './sound.js';
 
 const canvas = document.getElementById('game');
@@ -18,7 +18,12 @@ const ui = {
   ripples: [],
   particles: [],
   foundAt: {},
+  floaters: [],
   hoverButton: null,
+  hoverCell: -1,
+  loupe: true,
+  uv: false,
+  gallery: false,
 };
 
 function announce() {
@@ -37,6 +42,8 @@ function startLevel(index, keepProgress = true) {
   ui.foundAt = {};
   ui.ripples = [];
   ui.particles = [];
+  ui.floaters = [];
+  ui.gallery = false;
   announce();
 }
 
@@ -65,6 +72,11 @@ function mark(panelIndex, x, y) {
       const d = LEVELS[state.levelIndex].diffs[idx];
       burst(panelIndex, d.x, d.y);
       burst(1 - panelIndex, d.x, d.y);
+      const panel = PANELS[panelIndex];
+      ui.floaters.push({
+        x: panel.x + d.x, y: panel.y + d.y - 44,
+        str: `+${100 + (state.combo - 1) * 25}`, at: ui.t,
+      });
     }
     if (result === 'won') playWin(); else playFind(state.combo);
   } else if (result === 'wrong') {
@@ -90,6 +102,8 @@ function hitButton(x, y) {
 canvas.addEventListener('pointermove', (event) => {
   const { x, y } = canvasPos(event);
   ui.hoverButton = hitButton(x, y)?.id ?? null;
+  ui.hoverCell = GALLERY_CELLS.findIndex(
+    (c) => x >= c.x - 4 && x <= c.x + c.w + 4 && y >= c.y - 4 && y <= c.y + c.h + 4);
   PANELS.forEach((panel, i) => {
     if (x >= panel.x && x <= panel.x + panel.w && y >= panel.y && y <= panel.y + panel.h) {
       ui.cursor = { panel: i, x: x - panel.x, y: y - panel.y, visible: true };
@@ -99,8 +113,13 @@ canvas.addEventListener('pointermove', (event) => {
 
 canvas.addEventListener('pointerdown', (event) => {
   const { x, y } = canvasPos(event);
-  const pill = LEVEL_PILLS.findIndex((p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h);
-  if (pill >= 0) { startLevel(pill); return; }
+  if (ui.gallery) {
+    const cell = GALLERY_CELLS.findIndex(
+      (c) => x >= c.x - 4 && x <= c.x + c.w + 4 && y >= c.y - 4 && y <= c.y + c.h + 4);
+    if (cell >= 0) startLevel(cell);
+    else ui.gallery = false;
+    return;
+  }
   const btn = hitButton(x, y);
   if (btn) { pressButton(btn.id); return; }
   PANELS.forEach((panel, i) => {
@@ -120,6 +139,21 @@ function pressButton(id) {
     else if (state.phase === 'paused') state.phase = 'playing';
   } else if (id === 'restart') {
     startLevel(state.levelIndex);
+  } else if (id === 'loupe') {
+    ui.loupe = !ui.loupe;
+    ui.cursor.visible = true;
+  } else if (id === 'uv') {
+    ui.uv = !ui.uv;
+    state.message = ui.uv
+      ? 'UV lamp on — the forger\'s fresh paint fluoresces'
+      : 'UV lamp off';
+    announce();
+  } else if (id === 'gallery') {
+    ui.gallery = !ui.gallery;
+  } else if (id === 'prev') {
+    startLevel((state.levelIndex + LEVELS.length - 1) % LEVELS.length);
+  } else if (id === 'next') {
+    startLevel((state.levelIndex + 1) % LEVELS.length);
   }
 }
 
@@ -150,30 +184,58 @@ window.addEventListener('keydown', (event) => {
   else if (key === 'p') pressButton('pause');
   else if (key === 'r') pressButton('restart');
   else if (key === 'm') { state.message = toggleMute() ? 'Sound off' : 'Sound on'; announce(); }
-  else if (['1', '2', '3', '4'].includes(key)) startLevel(Number(key) - 1);
+  else if (key === 'g') ui.gallery = !ui.gallery;
+  else if (key === 'l') pressButton('loupe');
+  else if (key === 'u') pressButton('uv');
+  else if (key === '[') pressButton('prev');
+  else if (key === ']') pressButton('next');
 });
 
-// Screenshot presets: a real mid-game frame per level — some rings on
-// found differences, several still hiding, counter in the middle.
+// Screenshot presets: real mid-examination frames — numbered tags on
+// caught slips, several still hiding, ledger entries, combo floater,
+// loupe and UV lamp in action, and the 24-plate gallery wall.
 function applyShot(preset) {
   const shots = [
-    { level: 0, found: [1, 2, 5], timeLeft: 96, score: 350, combo: 3, cursor: [0, 402, 428] },
-    { level: 1, found: [2, 5, 6], timeLeft: 121, score: 725, combo: 2, cursor: [1, 316, 356] },
-    { level: 2, found: [0, 3, 5, 6], timeLeft: 148, score: 1150, combo: 4, cursor: [0, 402, 196] },
-    { level: 3, found: [0, 1, 4, 8], timeLeft: 172, score: 1625, combo: 3, cursor: [1, 452, 120] },
+    // 1: main examination, garden dawn plate, combo running
+    { level: 0, found: [0, 2, 5, 7], timeLeft: 118, score: 625, combo: 4,
+      cursor: [1, 356, 218], loupe: true, uv: false },
+    // 2: a different scene — reef dusk plate
+    { level: 11, found: [1, 3, 6, 8], timeLeft: 141, score: 1400, combo: 3,
+      cursor: [0, 282, 150], loupe: true, uv: false },
+    // 3: UV lamp + loupe close-up on the aurora forgery
+    { level: 6, found: [0, 4, 5], timeLeft: 152, score: 975, combo: 3,
+      cursor: [1, 402, 196], loupe: true, uv: true },
+    // 4: the gallery wall — all 24 plates
+    { level: 0, found: [], timeLeft: 170, score: 2400, combo: 0,
+      cursor: [0, 280, 235], loupe: false, uv: false, gallery: true,
+      cleared: [0, 1, 2, 3, 4, 5, 6, 7] },
   ];
   const shot = shots[preset - 1];
   if (!shot) return;
   state = newGame(shot.level);
   state.found = new Set(shot.found);
+  state.log = [...shot.found];
   state.timeLeft = shot.timeLeft;
   state.score = shot.score;
   state.combo = shot.combo;
-  state.bestCombo = shot.combo;
-  state.cleared = new Set([...Array(shot.level).keys()]);
-  state.message = `Found! ${remaining(state)} differences still hiding — click one in either picture`;
-  ui.cursor = { panel: shot.cursor[0], x: shot.cursor[1], y: shot.cursor[2], visible: true };
+  state.bestCombo = Math.max(shot.combo, 4);
+  state.cleared = new Set(shot.cleared ?? [...Array(shot.level).keys()]);
+  state.stars = Object.fromEntries([...state.cleared].map((i) => [i, 2 + (i % 2)]));
+  state.message = shot.gallery
+    ? '24 plates seized — click one to examine it'
+    : `Slip caught! ${remaining(state)} still hiding`;
+  ui.cursor = { panel: shot.cursor[0], x: shot.cursor[1], y: shot.cursor[2], visible: !shot.gallery };
+  ui.loupe = shot.loupe;
+  ui.uv = shot.uv;
+  ui.gallery = Boolean(shot.gallery);
   shot.found.forEach((i) => { ui.foundAt[i] = -2000; });
+  if (shot.found.length) {
+    const d = LEVELS[shot.level].diffs[shot.found[shot.found.length - 1]];
+    ui.floaters = [{
+      x: PANELS[1].x + d.x - 56, y: PANELS[1].y + d.y - 46,
+      str: `+${100 + (shot.combo - 1) * 25}`, at: -350,
+    }];
+  }
   announce();
 }
 
@@ -191,6 +253,8 @@ function frame(now) {
   if (state.phase === 'playing') frame.lostPlayed = false;
   ui.ripples = ui.ripples.filter((r) => now - r.at < 500);
   ui.particles = ui.particles.filter((p) => now - p.at < 850);
+  if (shotParam) ui.floaters.forEach((f) => { f.at = now - 350; });
+  else ui.floaters = ui.floaters.filter((f) => now - f.at < 1150);
   render(ctx, state, ui);
   requestAnimationFrame(frame);
 }

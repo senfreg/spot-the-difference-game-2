@@ -1,4 +1,4 @@
-// Pure game rules for Mirror Meadows: finding, scoring, hints, clock.
+// Pure game rules for The Forger's Ledger: finding, scoring, hints, clock.
 // No canvas, no DOM — main.js feeds it clicks and ticks, render.js
 // reads it. That split keeps the rules testable on their own.
 import { LEVELS } from './scenes.js';
@@ -21,7 +21,8 @@ export function newGame(levelIndex = 0) {
     hintUntil: 0,
     timeLeft: level.seconds,
     phase: 'playing', // playing | won | lost | paused
-    message: 'Click a difference in either picture',
+    message: 'Examine the forgery — click every slip you catch',
+    log: [], // ledger entries, in the order slips were caught
     lastFindAt: 0,
     startedAt: 0,
     cleared: new Set(),
@@ -46,15 +47,16 @@ export function tryMark(state, x, y, now) {
     state.mistakes++;
     state.combo = 0;
     state.timeLeft = Math.max(0, state.timeLeft - WRONG_PENALTY_SEC);
-    state.message = `Not there — minus ${WRONG_PENALTY_SEC} seconds`;
+    state.message = `No slip there — the ledger docks ${WRONG_PENALTY_SEC} seconds`;
     if (state.timeLeft <= 0) state.phase = 'lost';
     return 'wrong';
   }
   if (state.found.has(best)) {
-    state.message = 'Already marked — keep hunting';
+    state.message = 'Already in the ledger — keep examining';
     return 'already';
   }
   state.found.add(best);
+  state.log.push(best);
   state.combo++;
   state.bestCombo = Math.max(state.bestCombo, state.combo);
   const gained = 100 + (state.combo - 1) * 25;
@@ -67,10 +69,10 @@ export function tryMark(state, x, y, now) {
     state.phase = 'won';
     state.cleared.add(state.levelIndex);
     state.stars[state.levelIndex] = starRating(state);
-    state.message = `Level clear! Time bonus +${timeBonus}`;
+    state.message = `Plate authenticated! Time bonus +${timeBonus}`;
     return 'won';
   }
-  state.message = `Found! +${gained}${state.combo > 1 ? ` · combo x${state.combo}` : ''} · ${remaining(state)} to go`;
+  state.message = `Slip caught! +${gained}${state.combo > 1 ? ` · combo x${state.combo}` : ''} · ${remaining(state)} still hiding`;
   return 'found';
 }
 
@@ -97,7 +99,7 @@ export function tick(state, dt) {
   state.timeLeft = Math.max(0, state.timeLeft - dt);
   if (state.timeLeft <= 0) {
     state.phase = 'lost';
-    state.message = 'Time up — the pictures keep their secrets';
+    state.message = 'Time up — the forgery keeps its secrets';
   }
 }
 
